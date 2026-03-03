@@ -8,7 +8,6 @@ interface PageProps {
 
 export default async function Page({ params }: PageProps) {
   const { id } = await params;
-  console.log(id);
   const { data } = await supabase
     .from("urls")
     .select("original_url, file_path")
@@ -17,7 +16,7 @@ export default async function Page({ params }: PageProps) {
   if (!data) {
     notFound(); //404 page
   }
-  const res = await supabase.storage.from("instant-share").info(data.file_path);
+  const res = await supabase.storage.from("file").info(data.file_path);
 
   const size = res.data?.size;
   let fileSize;

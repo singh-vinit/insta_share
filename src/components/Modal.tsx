@@ -12,7 +12,7 @@ interface Props {
 export const CancelIcon = () => {
   return (
     <svg
-      className="h-6 w-6 text-orange-500"
+      className="h-5 w-5 text-[var(--foreground)]"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
       width="24"
@@ -23,7 +23,7 @@ export const CancelIcon = () => {
       <path
         d="M19.0005 4.99988L5.00049 18.9999M5.00049 4.99988L19.0005 18.9999"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -34,7 +34,7 @@ export const CancelIcon = () => {
 const CopyLink = () => {
   return (
     <svg
-      className="text-orange-500 h-6 w-6"
+      className="text-white h-5 w-5"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
       color="currentColor"
@@ -64,43 +64,50 @@ export default function Modal({ url, qrUrl, setOpen }: Props) {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      setTimeout(() => setCopied(false), 500);
+      setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       console.error("Failed to copy:", err);
     }
   }
 
   return (
-    <>
-      <p className="absolute bottom-16 left-[30%] text-orange-500 text-4xl font-medium w-[40%] text-center animate-ping">
-        {copied ? "Copied!" : null}
-      </p>
-      <div className="relative max-w-lg p-4 border border-orange-500 mx-auto my-20 bg-white/5 backdrop-blur-md rounded-xl">
+    <div className="flex flex-col items-center animate-in zoom-in-95 duration-300">
+      <div className="relative w-full max-w-lg p-8 mx-auto my-10 glass-card rounded-[24px] shadow-2xl flex flex-col items-center">
         <button
           onClick={() => setOpen(false)}
-          className="cursor-pointer absolute top-2 right-2"
+          className="cursor-pointer absolute top-4 right-4 p-2 rounded-full hover:bg-[var(--border)] transition-colors"
         >
           <CancelIcon />
         </button>
-        <div className="flex gap-x-4 justify-center items-start">
-          <p className="text-lg text-white border border-orange-500 p-2 font-light mb-4 text-center">
+
+        <div className="mb-8 p-4 bg-white rounded-2xl shadow-xl ring-1 ring-black/5">
+          <Image
+            alt="qr code"
+            src={qrUrl}
+            height={200}
+            width={200}
+            className="w-[200px] h-[200px] rounded-xl object-contain mix-blend-multiply"
+          />
+        </div>
+
+        <div className="w-full flex items-center justify-between gap-x-2 bg-[var(--background)] border border-[var(--border)] rounded-xl p-2 pl-4">
+          <p className="text-sm text-[var(--foreground)] font-medium truncate flex-1">
             {url}
           </p>
           <button
             onClick={copyToClipboard}
-            className="cursor-pointer bg-white rounded-xl p-2"
+            className="flex-shrink-0 cursor-pointer bg-accent hover:bg-accent-hover text-white rounded-lg p-2.5 transition-all outline-none focus:ring-2 focus:ring-accent/50"
+            title="Copy to clipboard"
           >
             <CopyLink />
           </button>
         </div>
-        <Image
-          alt="qr"
-          src={qrUrl}
-          height={50}
-          width={50}
-          className="w-[200px] rounded-xl mx-auto"
-        />
       </div>
-    </>
+
+      {/* Toast Notification */}
+      <div className={`mt-4 px-6 py-3 rounded-full bg-accent text-white font-medium shadow-lg transition-all duration-300 transform ${copied ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0 pointer-events-none'}`}>
+        Link copied to clipboard!
+      </div>
+    </div>
   );
 }
